@@ -6,7 +6,33 @@
     <title>Restaurant</title>
 </head>
 <body>
-    <h2>It is a login System</h2>
+   <header><h2>It is a login System</h2></header> 
+   <main>
+    <label for="text" >Enter your Name</label>
+    <input type="text" id="name"><br><br>
+    <label for="number">Enter your Age</label>
+    <input type="number" id="age"><br><br>
+    <label for="email">Enter your Email</label>
+    <input type="email" id="email" placeholder="@gmail.com"><br><br>
+    <label for="datetime">Enter your Date of Birth</label>
+    <input type="datetime" id="dob"><br><br>
+    <label for="mobile">Enter your Mobile Number</label>
+    <input type="mobile" id="mobile"><br><br><br>
+    <label for="address" width="20px" hight="10px">Enter your Address</label>
+    <input type="address" id="address" width="20px" hight="10px"><br><br><br>
+    <button id="submit" onclick="submit()">Submit</button>
+    <br><br>
+    <h3 id="res"></h3>
+   </main>
+
+
+   <script>
+    function submit(){
+        let a=document.getElementById("res")
+        res.textContent="Details Submitted Successfull"
+    }
+   </script>
+ 
     
 </body>
 </html>
