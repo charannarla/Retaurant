@@ -30,6 +30,7 @@ export default function ReservationsPage({
     tables.find((t) => t.status === 'available')?.id || ''
   );
   const [guestName, setGuestName] = useState('');
+  const [guestEmail, setGuestEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [partySize, setPartySize] = useState(2);
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
@@ -55,8 +56,8 @@ export default function ReservationsPage({
       setError('That table is already reserved or occupied. Please choose a green table.');
       return;
     }
-    if (!guestName.trim() || !phone.trim()) {
-      setError('Please enter both your name and phone number.');
+    if (!guestName.trim() || !guestEmail.trim()) {
+      setError('Please enter your name and email address for confirmation.');
       return;
     }
 
@@ -66,6 +67,7 @@ export default function ReservationsPage({
         tableId: selectedTable.id,
         tableName: selectedTable.name,
         guestName: guestName.trim(),
+        guestEmail: guestEmail.trim(),
         phone: phone.trim(),
         partySize,
         date,
@@ -74,6 +76,7 @@ export default function ReservationsPage({
       });
       setLastBooking(booking);
       setGuestName('');
+      setGuestEmail('');
       setPhone('');
       setNotes('');
       setSelectedTableId('');
@@ -241,10 +244,21 @@ export default function ReservationsPage({
               </div>
 
               <div className="field">
-                <label>Phone Number</label>
+                <label>Email Address (for booking confirmation)</label>
                 <input
                   className="input"
-                  placeholder="+91 98765 43210"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={guestEmail}
+                  onChange={(e) => setGuestEmail(e.target.value)}
+                />
+              </div>
+
+              <div className="field">
+                <label>Phone Number (optional — coming soon)</label>
+                <input
+                  className="input"
+                  placeholder="Optional"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                 />

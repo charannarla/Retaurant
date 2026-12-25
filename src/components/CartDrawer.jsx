@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { X, Trash2, UtensilsCrossed, Home, ArrowRight } from 'lucide-react';
+import { X, Trash2, UtensilsCrossed, Home, ArrowRight, CreditCard } from 'lucide-react';
+import { getCountryConfig } from '../lib/currency';
 
 export default function CartDrawer({
   open,
@@ -11,6 +12,7 @@ export default function CartDrawer({
   onRemove,
   onPlaceOrder,
   formatPrice,
+  countryCode,
 }) {
   const [orderType, setOrderType] = useState(
     selectedTableForOrder ? 'table' : 'home'
@@ -19,7 +21,10 @@ export default function CartDrawer({
   const [customerName, setCustomerName] = useState(
     selectedTableForOrder?.guestName || ''
   );
+  const [customerEmail, setCustomerEmail] = useState('');
   const [address, setAddress] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('pay_later');
+  const [paymentNote, setPaymentNote] = useState('');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -61,10 +66,12 @@ export default function CartDrawer({
     }
 
     const chosenTable = tables.find((t) => t.id === tableId);
+    const currencyCfg = getCountryConfig(countryCode);
     setSubmitting(true);
     try {
       await onPlaceOrder({
         customerName: customerName.trim(),
+        customerEmail: customerEmail.trim(),
         orderType,
         tableId: orderType === 'table' ? tableId : null,
         tableName: orderType === 'table' ? chosenTable?.name || tableId : null,
@@ -76,9 +83,15 @@ export default function CartDrawer({
           qty: i.qty,
         })),
         total,
+        displayTotal: total * currencyCfg.rate,
+        currency: currencyCfg.currency,
+        paymentMethod,
+        paymentNote: paymentNote.trim(),
         notes: notes.trim(),
       });
       setNotes('');
+      setPaymentNote('');
+      setPaymentMethod('pay_later');
       setError('');
     } catch (err) {
       setError(err?.message || 'Could not place order. Please try again.');
@@ -223,6 +236,50 @@ export default function CartDrawer({
                     placeholder="Street, apartment, landmark"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
+                  />
+                </div>
+              )}
+
+              <div className="field">
+                <label>Your Email (optional — for updates &amp; payment link)</label>
+                <input
+                  className="input"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={customerEmail}
+                  onChange={(e) => setCustomerEmail(e.target.value)}
+                />
+              </div>
+
+              <div className="field">
+                <label>
+                  <CreditCard size={12} style={{ verticalAlign: 'middle' }} /> Payment Method
+                </label>
+                <select
+                  className="select"
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                >
+                  <option value="pay_later">
+                    Pay at Table / Cash on Delivery
+                  </option>
+                  <option value="upi_request">
+                    UPI / Online Payment Request (send to owner)
+                  </option>
+                  <option value="card_request">
+                    Card Payment Request (send to owner)
+                  </option>
+                </select>
+              </div>
+
+              {paymentMethod !== 'pay_later' && (
+                <div className="field">
+                  <label>Payment Reference / Request Note (optional)</label>
+                  <input
+                    className="input"
+                    placeholder="e.g. Please email payment link / UPI ref #"
+                    value={paymentNote}
+                    onChange={(e) => setPaymentNote(e.target.value)}
                   />
                 </div>
               )}

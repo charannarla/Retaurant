@@ -26,6 +26,7 @@ export default function Navbar({
   onOpenCart,
   activeOrderCount,
   kitchenPendingCount,
+  urgentTicketCount = 0,
   countryCode,
   onCountryChange,
 }) {
@@ -68,7 +69,16 @@ export default function Navbar({
             <ChefHat size={15} />
             Kitchen
             {kitchenPendingCount > 0 && (
-              <span className="nav-badge">{kitchenPendingCount}</span>
+              <span
+                className="nav-badge"
+                style={
+                  urgentTicketCount > 0
+                    ? { background: 'var(--danger)', color: '#fff' }
+                    : undefined
+                }
+              >
+                {kitchenPendingCount}
+              </span>
             )}
           </button>
         </nav>

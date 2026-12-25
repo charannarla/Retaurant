@@ -3,6 +3,7 @@ import { UtensilsCrossed, X, CheckCircle2 } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
+import SupportChatbot from './components/SupportChatbot';
 import HomePage from './pages/HomePage';
 import MenuPage from './pages/MenuPage';
 import ReservationsPage from './pages/ReservationsPage';
@@ -17,8 +18,17 @@ import {
   createReservation,
   updateTableStatus,
   updateReservationStatus,
+  createSupportTicket,
+  updateTicketStatus,
+  updatePaymentRequestStatus,
 } from './lib/realtimeStore';
-import { INITIAL_TABLES, INITIAL_ORDERS, INITIAL_RESERVATIONS } from './data/initialData';
+import {
+  INITIAL_TABLES,
+  INITIAL_ORDERS,
+  INITIAL_RESERVATIONS,
+  INITIAL_TICKETS,
+  INITIAL_PAYMENT_REQUESTS,
+} from './data/initialData';
 import { getSavedCountryCode, saveCountryCode, formatMoney } from './lib/currency';
 
 export default function App() {
@@ -29,6 +39,8 @@ export default function App() {
     tables: INITIAL_TABLES,
     orders: INITIAL_ORDERS,
     reservations: INITIAL_RESERVATIONS,
+    tickets: INITIAL_TICKETS,
+    paymentRequests: INITIAL_PAYMENT_REQUESTS,
   });
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -147,13 +159,35 @@ export default function App() {
     notify(`Reservation ${resId} marked ${status}`);
   };
 
+  const handleSubmitTicket = async (input) => {
+    const { ticket, nextState } = await createSupportTicket(state, input);
+    setState(nextState);
+    return ticket;
+  };
+
+  const handleUpdateTicketStatus = async (ticketId, status) => {
+    const nextState = await updateTicketStatus(state, ticketId, status);
+    setState(nextState);
+    notify(`Ticket ${ticketId} marked ${status}`);
+  };
+
+  const handleUpdatePaymentStatus = async (paymentId, status) => {
+    const nextState = await updatePaymentRequestStatus(state, paymentId, status);
+    setState(nextState);
+    notify(`Payment ${paymentId} marked ${status}`);
+  };
+
   const cartCount = cart.reduce((sum, i) => sum + i.qty, 0);
   const activeOrderCount = state.orders.filter(
     (o) => !['completed', 'cancelled'].includes(o.status)
   ).length;
-  const kitchenPendingCount = state.orders.filter((o) =>
-    ['placed', 'confirmed', 'preparing'].includes(o.status)
+  const urgentTicketCount = (state.tickets || []).filter(
+    (t) => t.priority === 'urgent' && t.status !== 'resolved'
   ).length;
+  const kitchenPendingCount =
+    state.orders.filter((o) =>
+      ['placed', 'confirmed', 'preparing'].includes(o.status)
+    ).length + urgentTicketCount;
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
@@ -164,6 +198,7 @@ export default function App() {
         onOpenCart={() => setCartOpen(true)}
         activeOrderCount={activeOrderCount}
         kitchenPendingCount={kitchenPendingCount}
+        urgentTicketCount={urgentTicketCount}
         countryCode={countryCode}
         onCountryChange={handleCountryChange}
       />
@@ -229,9 +264,13 @@ export default function App() {
             orders={state.orders}
             tables={state.tables}
             reservations={state.reservations}
+            tickets={state.tickets || []}
+            paymentRequests={state.paymentRequests || []}
             onUpdateOrderStatus={handleUpdateOrderStatus}
             onUpdateTableStatus={handleUpdateTableStatus}
             onUpdateReservationStatus={handleUpdateReservationStatus}
+            onUpdateTicketStatus={handleUpdateTicketStatus}
+            onUpdatePaymentStatus={handleUpdatePaymentStatus}
             formatPrice={formatPrice}
           />
         )}
@@ -239,7 +278,9 @@ export default function App() {
           <ExplorePage onFilterCuisine={handleFilterCuisine} />
         )}
         {activePage === 'about' && <AboutPage onNavigate={navigate} />}
-        {activePage === 'contact' && <ContactPage onNotify={notify} />}
+        {activePage === 'contact' && (
+          <ContactPage onNotify={notify} onSubmitTicket={handleSubmitTicket} />
+        )}
       </main>
 
       <Footer onNavigate={navigate} />
@@ -254,6 +295,13 @@ export default function App() {
         onRemove={handleRemoveCartItem}
         onPlaceOrder={handlePlaceOrder}
         formatPrice={formatPrice}
+        countryCode={countryCode}
+      />
+
+      <SupportChatbot
+        orders={state.orders}
+        onSubmitTicket={handleSubmitTicket}
+        onNotify={notify}
       />
 
       <div className="toast-container">
